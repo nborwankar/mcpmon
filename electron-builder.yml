@@ -1,0 +1,11 @@
+appId: com.mcpmon.app
+productName: mcpmon
+directories:
+  output: release
+mac:
+  target: dmg
+  category: public.app-category.developer-tools
+files:
+  - dist/**/*
+  - sql/**/*
+  - package.json
