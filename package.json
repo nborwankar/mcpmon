@@ -9,7 +9,7 @@
     "dev": "concurrently \"npm run dev:renderer\" \"wait-on http://localhost:5173 && npm run dev:main\"",
     "build": "tsc -p tsconfig.main.json && vite build --config vite.config.ts",
     "package": "npm run build && electron-builder",
-    "test": "echo \"No tests yet\" && exit 0"
+    "test": "jest"
   },
   "keywords": [],
   "author": "",
