@@ -1,8 +1,8 @@
 export default function App() {
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#030712', color: '#f3f4f6', padding: '1rem' }}>
-      <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '1rem' }}>mcpmon</h1>
-      <p style={{ color: '#9ca3af' }}>MCP Traffic Monitor — starting up...</p>
+    <div className="dark min-h-screen bg-gray-950 text-gray-100 p-4">
+      <h1 className="text-2xl font-bold mb-4">mcpmon</h1>
+      <p className="text-gray-400">MCP Traffic Monitor — starting up...</p>
     </div>
   );
 }
