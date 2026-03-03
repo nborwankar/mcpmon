@@ -24,12 +24,6 @@ export default function App() {
   useEffect(() => {
     if (!window.mcpmon) return;
 
-    // Load initial event count
-    window.mcpmon.getEvents({ limit: 1 }).then((events) => {
-      // We can't get total count from a limit:1 query easily,
-      // so we just track from the stream going forward.
-    }).catch(() => {});
-
     // Load initial server count
     window.mcpmon.getServerStatus().then((servers) => {
       setServerCount(servers.length);
