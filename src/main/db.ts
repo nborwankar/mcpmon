@@ -198,6 +198,28 @@ export function insertFrozenWindow(
 }
 
 // ---------------------------------------------------------------------------
+// Event Summaries
+// ---------------------------------------------------------------------------
+
+/**
+ * Insert an aggregated event summary row (used by RetentionManager before pruning).
+ */
+export function insertSummary(summary: {
+  server_name: string;
+  event_type: string;
+  severity: string;
+  count: number;
+  time_bucket: string;
+}): void {
+  const d = getDatabase();
+  const stmt = d.prepare(`
+    INSERT INTO event_summaries (server_name, event_type, severity, count, time_bucket)
+    VALUES (@server_name, @event_type, @severity, @count, @time_bucket)
+  `);
+  stmt.run(summary);
+}
+
+// ---------------------------------------------------------------------------
 // Ring Buffer Pruning
 // ---------------------------------------------------------------------------
 
