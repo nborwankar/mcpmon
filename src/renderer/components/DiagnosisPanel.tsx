@@ -8,7 +8,7 @@ import { useState, useEffect } from 'react';
 import { Brain, Zap, Search, Clock } from 'lucide-react';
 import { cn } from '../lib/utils';
 import FeedbackButtons from './FeedbackButtons';
-import type { Diagnosis, EventSeverity } from '../../shared/types';
+import type { Diagnosis } from '../../shared/types';
 
 // Import types so the global Window augmentation is in scope
 import '../types';
