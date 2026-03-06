@@ -3,9 +3,21 @@ productName: mcpmon
 directories:
   output: release
 mac:
-  target: dmg
   category: public.app-category.developer-tools
+  target:
+    - dmg
+    - zip
+dmg:
+  title: mcpmon
 files:
   - dist/**/*
   - sql/**/*
-  - package.json
+  - node_modules/better-sqlite3/**/*
+  - "!node_modules/better-sqlite3/build/Release/.deps"
+  - "!**/*.ts"
+  - "!**/*.map"
+extraMetadata:
+  main: dist/main/main/index.js
+asar: true
+asarUnpack:
+  - node_modules/better-sqlite3/**/*
