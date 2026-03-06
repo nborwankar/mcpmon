@@ -18,6 +18,7 @@ As MCP servers multiply and ambient intelligence increases inter-application tra
   - Deep analysis (Llama 3.1 8B) — root cause analysis on flagged events
 - **Ring buffer + freeze-on-error**: bounded storage with crash window preservation
 - **SQLite storage**: structured events, frozen crash windows, LLM diagnoses
+- **Feedback loop**: thumbs up/down on diagnoses to track LLM accuracy
 
 ## Prerequisites
 
@@ -37,27 +38,63 @@ npm install
 
 # Run in development mode
 npm run dev
+
+# Run tests (147 tests)
+npm test
+
+# Build for production
+npm run build
+
+# Package as .dmg
+npm run package
 ```
 
 ## Architecture
 
 ```
-┌─────────────────────────┐
-│    Electron + React UI   │
-│  Health | Events | Diag  │
-└────────────┬─────────────┘
-             │ IPC
-┌────────────┴─────────────┐
-│    Electron Main Process  │
-│                           │
-│  chokidar ──┐             │
-│  log stream ─┤→ Parser ──→ Ollama (3B triage)
-│              │     │           │
-│              │     ▼           ▼
-│              │  SQLite    Ollama (8B deep)
-│              │  (ring buf + freeze)
-└──────────────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│                     Electron + React UI                      │
+│  ┌──────────┐  ┌──────────────┐  ┌────────────────────────┐ │
+│  │  Health   │  │  Event Stream│  │  Diagnosis Panel       │ │
+│  │ Dashboard │  │  (collapse/  │  │  (triage + deep +      │ │
+│  │  (polls)  │  │   expand)    │  │   feedback)            │ │
+│  └──────────┘  └──────────────┘  └────────────────────────┘ │
+└────────────────────────┬────────────────────────────────────┘
+                         │ IPC (invoke + push)
+┌────────────────────────┴────────────────────────────────────┐
+│                   Electron Main Process                      │
+│  ┌──────────┐  ┌──────────────┐  ┌────────────────────────┐ │
+│  │ File Log │  │  System Log  │  │  Ollama Client         │ │
+│  │ Watcher  │  │  Watcher     │  │  (3B triage + 8B deep) │ │
+│  │(chokidar)│  │(log stream)  │  │                        │ │
+│  └────┬─────┘  └──────┬───────┘  └────────────┬───────────┘ │
+│       └───────┬────────┘                       │             │
+│        ┌──────┴──────┐                         │             │
+│        │ Parser +    │─────────────────────────┘             │
+│        │ Classifier  │                                       │
+│        └──────┬──────┘                                       │
+│               │                                              │
+│        ┌──────┴──────┐  ┌─────────────┐                     │
+│        │   SQLite    │  │  Retention   │                     │
+│        │  (events +  │←─│  Manager     │                     │
+│        │   frozen)   │  │  (prune/     │                     │
+│        └─────────────┘  │   freeze)    │                     │
+│                         └─────────────┘                     │
+└─────────────────────────────────────────────────────────────┘
 ```
+
+## Tech Stack
+
+- **Shell**: Electron 40 (Chromium + Node.js)
+- **UI**: React 19, Tailwind CSS 3.4, Radix UI (Tabs, Collapsible, Tooltip)
+- **Language**: TypeScript 5.9
+- **File watching**: chokidar 3.6
+- **System logs**: macOS `log stream` via child_process
+- **LLM**: Ollama REST API (Llama 3.2 3B + Llama 3.1 8B)
+- **Storage**: better-sqlite3 (WAL mode)
+- **Bundling**: Vite 7 (renderer), tsc (main process)
+- **Packaging**: electron-builder → .dmg / .zip
+- **Testing**: Jest + ts-jest (147 tests)
 
 ## License
 

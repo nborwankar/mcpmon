@@ -1,6 +1,7 @@
 # CLAUDE.md — mcpmon
 
-**Last Updated**: 2026-02-19
+**Last Updated**: 2026-03-05
+**Status**: v1.0 Complete — 18/18 tasks, 147 tests, 24 commits
 
 ## Project Overview
 
@@ -93,14 +94,52 @@ Storage target: <100MB under heavy use. Ring buffer with freeze-on-error.
 # Development
 npm install
 npm run dev          # Start Electron in dev mode
+npm test             # Run 147 tests
 
 # Build
-npm run build        # Production build
-npm run package      # Create .dmg
+npm run build        # Production build (dist/main + dist/renderer)
+npm run package      # Create .dmg via electron-builder
 
 # Prerequisites
 ollama pull llama3.2:3b
 ollama pull llama3.1:8b
+```
+
+## Source Layout
+
+```
+src/
+├── main/                    # Electron main process
+│   ├── index.ts             # Bootstrap, IPC handlers, event wiring
+│   ├── preload.ts           # contextBridge API for renderer
+│   ├── db.ts                # SQLite CRUD (better-sqlite3, WAL mode)
+│   ├── retention.ts         # RetentionManager (prune, freeze, summarize)
+│   ├── parsers/
+│   │   ├── mcp-file-parser.ts   # Parse mcp.log + per-server logs
+│   │   ├── classifier.ts        # Severity classification (routine→error)
+│   │   └── system-log-parser.ts # Parse macOS log stream output
+│   ├── watchers/
+│   │   ├── file-watcher.ts      # Chokidar watcher for MCP logs
+│   │   └── system-log-watcher.ts # macOS `log stream` child process
+│   ├── llm/
+│   │   ├── ollama-client.ts     # Ollama REST API client
+│   │   ├── prompts.ts           # Triage + deep analysis prompts
+│   │   └── diagnosis-pipeline.ts # Two-tier diagnosis orchestration
+│   └── __tests__/               # 3 test files (db-summary, retention, integration)
+├── renderer/                # React UI
+│   ├── App.tsx              # Radix Tabs layout (Events | Health | Diagnoses)
+│   ├── main.tsx             # React entry point
+│   ├── types.ts             # Window.mcpmon type declaration
+│   ├── lib/utils.ts         # cn() tailwind utility
+│   └── components/
+│       ├── EventStream.tsx  # Event container with filters
+│       ├── EventGroup.tsx   # Collapsible per-server group
+│       ├── EventLine.tsx    # Single event row
+│       ├── ServerHealth.tsx # Health dashboard with polling
+│       ├── DiagnosisPanel.tsx # LLM diagnosis cards
+│       └── FeedbackButtons.tsx # Thumbs up/down voting
+└── shared/
+    └── types.ts             # Shared TypeScript interfaces
 ```
 
 ## Project Conventions
@@ -109,3 +148,13 @@ ollama pull llama3.1:8b
 - All docs in `docs/`
 - All SQL schemas in `sql/`
 - State files (CLAUDE.md, DONE.md, README.md) in root
+- Dependency injection pattern: modules avoid importing db.ts directly
+- Tests: Jest + ts-jest, mock Electron's `app` module
+
+## Known Limitations (v1)
+
+- No real Ollama integration test (all tests mock the API)
+- Deep analysis never triggers in production (no rawLogs passed to pipeline)
+- No try/catch in bootstrap() — init failure crashes app silently
+- Dead `onServerStatus` push channel in preload.ts (renderer polls instead)
+- No Claude Code MCP traffic support (planned for v2)
